@@ -20,8 +20,8 @@ public class NorthWindAPP {
         //Make the query
         String sql = """
                     SELECT 
-                        *
-                    FROM 
+                        productName                    
+                        FROM 
                       Products
                 """;
 
