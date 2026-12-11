@@ -33,14 +33,14 @@ public class NorthWindAPP {
                         What do you want to do?
                             1)Display All product
                             2)Display All customer
-                            3)Display a film by id
-                            0)Exit the dang old app
+                            3)Display a product by categoryid
+                            0)Exit!
                         """);
 
                 switch (myScanner.nextInt()) {
                     case 1 -> displayAllProducts(connection);
                     case 2 -> displayAllCustomer(connection);
-                    //case 3 -> displayFilmById(connection, myScanner);
+                    case 3 -> displayAllCategories(connection, myScanner);
                     case 0 -> {
                         System.out.println("Bye bye!");
                         System.exit(0);
@@ -52,6 +52,48 @@ public class NorthWindAPP {
             System.out.println(e.getMessage());
 
         }
+    }
+    //method to display all films
+    public static void displayAllCategories(Connection connection, Scanner myScanner){
+
+        System.out.println("What Categories ID do you want to display?");
+
+        int CategoriesID = myScanner.nextInt();
+
+        String sql = """
+             SELECT 
+                productid
+                ,productname
+                ,unitprice
+                ,unitsinstock
+            FROM 
+              Products
+            WHERE
+               categoryid = ?;
+        """;
+
+        try(
+                PreparedStatement stmt = connection.prepareStatement(sql);
+
+        ) {
+
+            //replace the ? in a safe way to avoid sql injection attacks
+            stmt.setInt(1, CategoriesID);
+
+            try(
+                    ResultSet resultSet = stmt.executeQuery();
+            ){
+
+                printResults(resultSet);
+
+            } catch (SQLException e) {
+                throw new RuntimeException(e);
+            }
+
+        } catch (SQLException e) {
+            System.out.println("Can't get the cateory by id: " + e.getMessage() );
+        }
+
     }
 
     //Method to display all the customers
