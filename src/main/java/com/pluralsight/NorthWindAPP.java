@@ -12,9 +12,12 @@ public class NorthWindAPP {
 
         //set the url for the datasource to connect to
         dataSource.setUrl("jdbc:mysql://localhost:3306/northwind");
+
+        //Create a database username and password and Never put your original username and password
         dataSource.setUsername(System.getenv("USER"));
         dataSource.setPassword(System.getenv("PASSWORD"));
 
+        //Make the query
         String sql = """
                     SELECT 
                         *
@@ -23,9 +26,12 @@ public class NorthWindAPP {
                 """;
 
         try (
-                Connection connection = dataSource.getConnection();
-                PreparedStatement stmt = connection.prepareStatement(sql);
-                ResultSet resultSet = stmt.executeQuery();
+                Connection connection = dataSource.getConnection(); //Connection to the database
+
+                //Prepared the statement safely to the database
+                PreparedStatement stmt = connection.prepareStatement(sql); //Always use a preparedStatement because it is a safer option.
+
+                ResultSet resultSet = stmt.executeQuery(); //execute the query
         ) {
 
             //print results
@@ -34,11 +40,11 @@ public class NorthWindAPP {
         } catch (SQLException e) {
             System.out.println("Can't get all the films: " + e.getMessage());
         }
-
-
     }
 
+    //Method to printResults in a format
     public static void printResults(ResultSet results) throws SQLException {
+
         //get the meta data so we have access to the field names
         ResultSetMetaData metaData = results.getMetaData();
         //get the number of rows returned
@@ -59,8 +65,6 @@ public class NorthWindAPP {
 
             //print an empty line to make the results prettier
             System.out.println();
-
         }
-
     }
 }
