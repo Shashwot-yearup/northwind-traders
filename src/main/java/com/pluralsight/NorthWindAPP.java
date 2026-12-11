@@ -5,6 +5,7 @@ import org.apache.commons.dbcp2.BasicDataSource;
 import java.sql.*;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Scanner;
 
 public class NorthWindAPP {
     public static void main(String[] args) {
@@ -19,17 +20,57 @@ public class NorthWindAPP {
         dataSource.setUsername(System.getenv("USER"));
         dataSource.setPassword(System.getenv("PASSWORD"));
 
+        Scanner myScanner = new Scanner(System.in);
+
+        try (
+                Connection connection = dataSource.getConnection();
+        ) {
+
+            while (true) {
+
+                System.out.println("""
+                        
+                        What do you want to do?
+                            1)Display All product
+                            2)Display All customer
+                            3)Display a film by id
+                            0)Exit the dang old app
+                        """);
+
+                switch (myScanner.nextInt()) {
+                    case 1 -> displayAllProducts(connection);
+                    case 2 -> displayAllCustomer(connection);
+                    //case 3 -> displayFilmById(connection, myScanner);
+                    case 0 -> {
+                        System.out.println("Bye bye!");
+                        System.exit(0);
+                    }
+                }
+            }
+        } catch (Exception e) {
+
+            System.out.println(e.getMessage());
+
+        }
+    }
+
+    //Method to display all the customers
+    public static void displayAllCustomer(Connection connection) {
         //Make the query
         String sql = """
                     SELECT 
-                        *                    
+                        ContactName
+                        ,CompanyName
+                        ,city
+                        ,Country
+                        ,Phone
                         FROM 
-                      Products
+                      customers
+                    ORDER BY
+                        Country
                 """;
 
         try (
-                Connection connection = dataSource.getConnection(); //Connection to the database
-
                 //Prepared the statement safely to the database
                 PreparedStatement stmt = connection.prepareStatement(sql); //Always use a preparedStatement because it is a safer option.
 
@@ -40,7 +81,35 @@ public class NorthWindAPP {
             printResults(resultSet);
 
         } catch (SQLException e) {
-            System.out.println("Can't get all the films: " + e.getMessage());
+            System.out.println("Can't get all the customers: " + e.getMessage());
+        }
+    }
+
+    //Method to display all the products
+    public static void displayAllProducts(Connection connection) {
+        //Make the query
+        String sql = """
+                    SELECT 
+                        ProductID
+                        ,ProductName
+                        ,unitprice
+                        ,Unitsinstock
+                        FROM 
+                      Products;
+                """;
+
+        try (
+                //Prepared the statement safely to the database
+                PreparedStatement stmt = connection.prepareStatement(sql); //Always use a preparedStatement because it is a safer option.
+
+                ResultSet resultSet = stmt.executeQuery(); //execute the query
+        ) {
+
+            //print results
+            printResults(resultSet);
+
+        } catch (SQLException e) {
+            System.out.println("Can't get all the products: " + e.getMessage());
         }
     }
 
